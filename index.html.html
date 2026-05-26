@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incident Response Playbook</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.29.0/dist/tabler-icons.min.css">
+  <style>
+    /* ============================================================
+       INCIDENT RESPONSE PLAYBOOK — Static Web App
+       Option 1: Self-contained HTML/CSS/JS
+       Deployable on GitHub Pages, Netlify, Vercel, or any server
+       ============================================================ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ----- CSS Variables (Light Mode) ----- */
+    :root {
+      --bg:           #ffffff;
+      --bg-2:         #f7f7f5;
+      --bg-3:         #f0f0ec;
+      --text-1:       #1a1a18;
+      --text-2:       #6a6a66;
+      --text-3:       #9a9a96;
+      --border:       rgba(0,0,0,0.10);
+      --border-2:     rgba(0,0,0,0.18);
+      --border-3:     rgba(0,0,0,0.30);
+      --radius-sm:    6px;
+      --radius-md:    8px;
+      --radius-lg:    12px;
+      --radius-xl:    16px;
+      --font:         -apple-system, 'Segoe UI', system-ui, sans-serif;
+      --mono:         'SF Mono', 'Fira Code', 'Consolas', monospace;
+      /* Semantic */
+      --success-bg:   #eaf3de; --success-border: #a3d068; --success-text: #3b6d11;
+      --warning-bg:   #faeeda; --warning-border: #f5c472; --warning-text:  #854f0b;
+      --danger-bg:    #fcebeb; --danger-border:  #f5a0a0; --danger-text:   #a32d2d;
+      --info-bg:      #e6f1fb; --info-border:    #85b7eb; --info-text:     #185fa5;
+    }
+
+    /* ----- CSS Variables (Dark Mode) ----- */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:       #18181a; --bg-2: #222226; --bg-3: #2a2a2e;
+        --text-1:   #f0f0ee; --text-2: #9a9a96; --text-3: #6a6a66;
+        --border:   rgba(255,255,255,0.08);
+        --border-2: rgba(255,255,255,0.15);
+        --border-3: rgba(255,255,255,0.25);
+        --success-bg: #173404; --success-border: #3b6d11; --success-text: #9fce72;
+        --warning-bg: #412402; --warning-border: #854f0b; --warning-text:  #fac775;
+        --danger-bg:  #501313; --danger-border:  #a32d2d; --danger-text:   #f09595;
+        --info-bg:    #042c53; --info-border:    #185fa5; --info-text:     #85b7eb;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-3);
+      color: var(--text-1);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    /* ----- Header ----- */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      color: var(--text-1);
+    }
+    .header-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--bg-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    #header-meta {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ----- Main Layout ----- */
+    .main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ----- Cards ----- */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+    .card-clickable {
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      text-align: left;
+      width: 100%;
+      font-family: var(--font);
+    }
+    .card-clickable:hover { border-color: var(--border-2); }
+    .card-clickable.selected { border-color: var(--border-3); background: var(--bg-2); }
+
+    /* ----- Buttons ----- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-2);
+      background: var(--bg);
+      color: var(--text-1);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-2); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none; pointer-events: none; }
+    .btn-primary { background: var(--text-1); color: var(--bg); border-color: var(--text-1); }
+    .btn-primary:hover { opacity: 0.85; background: var(--text-1); }
+    .btn-sm { padding: 6px 13px; font-size: 13px; }
+    .btn-full { width: 100%; justify-content: center; padding: 12px; }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .btn-ghost:hover { background: var(--bg-2); border-color: var(--border); }
+
+    /* ----- Badges ----- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: var(--radius-md);
+      letter-spacing: 0.04em;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success-text); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-text); }
+    .badge-danger  { background: var(--danger-bg);  color: var(--danger-text);  }
+    .badge-info    { background: var(--info-bg);    color: var(--info-text);    }
+    .badge-amber   { background: #FAEEDA; color: #854F0B; }
+    .badge-red     { background: #FCEBEB; color: #A32D2D; }
+    .badge-purple  { background: #EEEDFE; color: #534AB7; }
+    .badge-teal    { background: #E1F5EE; color: #0F6E56; }
+    .badge-blue    { background: #E6F1FB; color: #185FA5; }
+
+    /* ----- Progress ----- */
+    .progress-track {
+      background: var(--bg-2);
+      border-radius: 99px;
+      height: 5px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--text-1);
+      transition: width 0.4s ease;
+    }
+
+    /* ----- Tabs ----- */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 1rem;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-2);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn.active { color: var(--text-1); border-bottom-color: var(--text-1); font-weight: 500; }
+    .tab-btn:hover:not(.active) { color: var(--text-1); background: var(--bg-2); }
+
+    /* ----- Step Cards ----- */
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .step-card.step-done { border-color: var(--success-border); background: var(--success-bg); }
+    .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .step-header:hover { background: rgba(0,0,0,0.02); }
+    @media (prefers-color-scheme: dark) { .step-header:hover { background: rgba(255,255,255,0.02); } }
+    .checkbox-ring {
+      width: 22px; height: 22px; min-width: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 1px;
+    }
+    .checkbox-ring:hover { border-color: var(--success-text); }
+    .checkbox-ring.is-checked { border-color: var(--success-text); }
+    .step-body {
+      padding: 0 16px 14px 50px;
+      display: none;
+    }
+    .step-body.open { display: block; }
+    .guidance-box {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 2px;
+    }
+    .guidance-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .guidance-text {
+      font-size: 13px;
+      color: var(--text-1);
+      line-height: 1.65;
+    }
+
+    /* ----- Activity Log ----- */
+    .log-wrap {
+      background: var(--bg-2);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-top: 1.25rem;
+    }
+    .log-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-2);
+      font-weight: 500;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .log-entry {
+      display: flex;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-time { font-family: var(--mono); font-size: 11px; color: var(--text-3); min-width: 40px; }
+    .log-msg  { font-size: 13px; color: var(--text-2); }
+
+    /* ----- Stat Cards ----- */
+    .stat-card {
+      background: var(--bg-2);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+    .stat-label { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+    .stat-value { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+
+    /* ----- Icon Box ----- */
+    .icon-box {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ----- Divider ----- */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+    /* ----- Section Label ----- */
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+
+    /* ----- Grids ----- */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    @media (max-width: 600px) {
+      .main { padding: 1.25rem 1rem 3rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-stats { grid-template-columns: repeat(3, 1fr); }
+      .header { padding: 0 1rem; }
+    }
+
+    /* ----- Resume Banner ----- */
+    .resume-banner {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ----- Screen Visibility ----- */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ----- Animations ----- */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .animate-in { animation: fadeIn 0.2s ease forwards; }
+
+    /* ----- Print Styles ----- */
+    @media print {
+      .header, .btn, .tabs, .resume-banner, #header-meta { display: none !important; }
+      .main { padding: 0; max-width: 100%; }
+      .step-body { display: block !important; }
+      body { background: #fff; color: #000; }
+      .card, .step-card, .guidance-box { border: 1px solid #ccc !important; }
+    }
+
+    /* ----- Scrollbar ----- */
+    * { scrollbar-width: thin; scrollbar-color: var(--border-2) transparent; }
+  </style>
+</head>
+
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+  <a href="#" class="header-logo" onclick="goHome(); return false;">
+    <i class="ti ti-shield-lock" style="font-size:20px"></i>
+    <span>IR Playbook</span>
+  </a>
+  <span class="header-tag">Cybersecurity</span>
+  <div id="header-meta"></div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+
+  <!-- ==================== HOME ==================== -->
+  <div id="screen-home" class="screen active">
+    <div class="animate-in">
+      <div id="resume-banner" style="display:none" class="resume-banner">
+        <i class="ti ti-clock" style="font-size:18px;color:var(--info-text)"></i>
+        <div style="flex:1">
+          <p style="font-size:14px;font-weight:500">You have an active incident in progress</p>
+          <p style="font-size:12px;color:var(--text-2)" id="resume-desc"></p>
+        </div>
+        <button class="btn btn-sm" onclick="resumeIncident()">
+          <i class="ti ti-arrow-right" style="font-size:14px"></i> Resume
+        </button>
+        <button class="btn btn-sm btn-ghost" onclick="clearSaved()" style="padding:6px 8px">
+          <i class="ti ti-x" style="font-size:14px"></i>
+        </button>
+      </div>
+
+      <p class="section-label" style="margin-bottom:6px">
+        <i class="ti ti-shield-check" style="font-size:13px;vertical-align:-2px"></i>
+        Incident Response
+      </p>
+      <h1 style="font-size:28px;font-weight:700;letter-spacing:-0.02em;margin-bottom:8px">
+        Select incident type
+      </h1>
+      <p style="color:var(--text-2);margin-bottom:1.75rem;font-size:15px;max-width:480px">
+        Choose the security incident to begin the structured response procedure with role-based guidance.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:1.5rem">
+        <!-- Phishing Card -->
+        <button class="card card-clickable" onclick="selectIncident('phishing')">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <div class="icon-box" style="background:#FAEEDA">
+              <i class="ti ti-mail-exclamation" style="font-size:18px;color:#854F0B"></i>
+            </div>
+            <span class="badge badge-amber">PHISHING</span>
+          </div>
+          <p style="font-size:16px;font-weight:600;margin-bottom:5px">Phishing &amp; Social Engineering</p>
+          <p style="font-size:13px;color:var(--text-2);line-height:1.55">
+            Credential harvesting, BEC attacks, malicious attachments, and deceptive communications targeting staff.
+          </p>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text-3)">
+            <span><i class="ti ti-list-check" style="font-size:13px;vertical-align:-2px"></i> 12 steps</span>
+            <span><i class="ti ti-layers-subtract" style="font-size:13px;vertical-align:-2px"></i> 5 phases</span>
+          </div>
+        </button>
+
+        <!-- DDoS Card -->
+        <button class="card card-clickable" onclick="selectIncident('ddos')">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <div class="icon-box" style="background:#FCEBEB">
+              <i class="ti ti-server-off" style="font-size:18px;color:#A32D2D"></i>
+            </div>
+            <span class="badge badge-red">DDOS</span>
+          </div>
+          <p style="font-size:16px;font-weight:600;margin-bottom:5px">DDoS Attack</p>
+          <p style="font-size:13px;color:var(--text-2);line-height:1.55">
+            Volumetric floods, protocol attacks, application-layer denial of service targeting your infrastructure.
+          </p>
+          <div style="margin-top:14px;display:flex;align-items:center;gap:16px;font-size:12px;color:var(--text-3)">
+            <span><i class="ti ti-list-check" style="font-size:13px;vertical-align:-2px"></i> 13 steps</span>
+            <span><i class="ti ti-layers-subtract" style="font-size:13px;vertical-align:-2px"></i> 5 phases</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="card" style="background:var(--bg-2);padding:1rem;display:flex;gap:10px;align-items:flex-start">
+        <i class="ti ti-info-circle" style="font-size:17px;color:var(--text-2);margin-top:1px"></i>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.6">
+          This playbook provides step-by-step guidance tailored for
+          <strong style="color:var(--text-1);font-weight:600">SOC analysts</strong>,
+          <strong style="color:var(--text-1);font-weight:600">IT managers</strong>, and
+          <strong style="color:var(--text-1);font-weight:600">general staff</strong>.
+          Progress is automatically saved in your browser.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETUP ==================== -->
+  <div id="screen-setup" class="screen">
+    <div class="animate-in">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('home')" style="margin-bottom:1.25rem">
+        <i class="ti ti-arrow-left" style="font-size:15px"></i> Back
+      </button>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem" id="setup-header"></div>
+
+      <!-- Role Selection -->
+      <p class="section-label">Your role in this response</p>
+      <div class="grid-3" style="margin-bottom:1.5rem" id="role-grid">
+        <button class="card card-clickable" id="role-soc" onclick="selectRole('soc',this)" style="text-align:center;padding:1.25rem 1rem">
+          <i class="ti ti-terminal-2" style="font-size:24px;color:#185FA5;display:block;margin-bottom:8px"></i>
+          <p style="font-size:14px;font-weight:600;margin-bottom:3px">SOC Analyst</p>
+          <p style="font-size:12px;color:var(--text-2)">Technical responder</p>
+        </button>
+        <button class="card card-clickable" id="role-manager" onclick="selectRole('manager',this)" style="text-align:center;padding:1.25rem 1rem">
+          <i class="ti ti-briefcase" style="font-size:24px;color:#534AB7;display:block;margin-bottom:8px"></i>
+          <p style="font-size:14px;font-weight:600;margin-bottom:3px">IT Manager</p>
+          <p style="font-size:12px;color:var(--text-2)">Decision maker</p>
+        </button>
+        <button class="card card-clickable" id="role-nontechnical" onclick="selectRole('nontechnical',this)" style="text-align:center;padding:1.25rem 1rem">
+          <i class="ti ti-users" style="font-size:24px;color:#0F6E56;display:block;margin-bottom:8px"></i>
+          <p style="font-size:14px;font-weight:600;margin-bottom:3px">General Staff</p>
+          <p style="font-size:12px;color:var(--text-2)">Non-technical user</p>
+        </button>
+      </div>
+
+      <!-- Severity Selection -->
+      <p class="section-label">Incident severity</p>
+      <div class="grid-4" style="margin-bottom:1.75rem" id="sev-grid">
+        <button class="card card-clickable" id="sev-low" onclick="selectSeverity('low',this)" style="text-align:center;padding:.875rem .5rem">
+          <span class="badge badge-success" style="display:block;justify-content:center;margin-bottom:4px">Low</span>
+          <span style="font-size:11px;color:var(--text-2)">Minimal impact</span>
+        </button>
+        <button class="card card-clickable" id="sev-medium" onclick="selectSeverity('medium',this)" style="text-align:center;padding:.875rem .5rem">
+          <span class="badge badge-warning" style="display:block;justify-content:center;margin-bottom:4px">Medium</span>
+          <span style="font-size:11px;color:var(--text-2)">Some exposure</span>
+        </button>
+        <button class="card card-clickable" id="sev-high" onclick="selectSeverity('high',this)" style="text-align:center;padding:.875rem .5rem">
+          <span class="badge" style="display:block;justify-content:center;margin-bottom:4px;background:#FAECE7;color:#993C1D">High</span>
+          <span style="font-size:11px;color:var(--text-2)">Active risk</span>
+        </button>
+        <button class="card card-clickable" id="sev-critical" onclick="selectSeverity('critical',this)" style="text-align:center;padding:.875rem .5rem">
+          <span class="badge badge-danger" style="display:block;justify-content:center;margin-bottom:4px">Critical</span>
+          <span style="font-size:11px;color:var(--text-2)">Major breach</span>
+        </button>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="start-btn" onclick="startPlaybook()" disabled>
+        Start Incident Response <i class="ti ti-arrow-right" style="font-size:16px"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PLAYBOOK ==================== -->
+  <div id="screen-playbook" class="screen">
+    <div class="animate-in">
+
+      <!-- Breadcrumb -->
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:1rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="confirmHome()" style="padding:4px 8px">
+          <i class="ti ti-home" style="font-size:15px"></i>
+        </button>
+        <i class="ti ti-chevron-right" style="font-size:12px;color:var(--text-3)"></i>
+        <span style="font-size:13px;color:var(--text-2)" id="breadcrumb-text"></span>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" id="playbook-badges"></div>
+      </div>
+
+      <!-- Progress Card -->
+      <div class="card" style="margin-bottom:1rem;padding:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:13px;color:var(--text-2)">Overall progress</span>
+          <div style="display:flex;align-items:center;gap:14px">
+            <span style="font-size:12px;color:var(--text-2)">
+              <i class="ti ti-clock" style="font-size:13px;vertical-align:-2px"></i>
+              <span id="elapsed-time">0m</span> elapsed
+            </span>
+            <span style="font-size:15px;font-weight:600" id="progress-text">0/0</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <!-- Per-phase mini progress -->
+        <div style="display:grid;gap:4px;margin-top:10px" id="phase-mini"></div>
+      </div>
+
+      <!-- Phase Tabs -->
+      <div class="tabs" id="phase-tabs"></div>
+
+      <!-- Steps Container -->
+      <div id="steps-container"></div>
+
+      <!-- Phase Navigation -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <button class="btn" id="prev-phase-btn" onclick="changePhase(-1)">
+          <i class="ti ti-arrow-left" style="font-size:15px"></i> Previous
+        </button>
+        <span style="font-size:12px;color:var(--text-3)" id="phase-indicator"></span>
+        <button class="btn" id="next-phase-btn" onclick="changePhase(1)">
+          Next <i class="ti ti-arrow-right" style="font-size:15px"></i>
+        </button>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="log-wrap" id="activity-log" style="display:none">
+        <div class="log-label">
+          <i class="ti ti-activity" style="font-size:14px"></i> Activity log
+        </div>
+        <div id="log-entries"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== COMPLETE ==================== -->
+  <div id="screen-complete" class="screen">
+    <div class="animate-in" style="text-align:center;padding:1.5rem 0">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--success-bg);border:1px solid var(--success-border);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
+        <i class="ti ti-flag" style="font-size:24px;color:var(--success-text)"></i>
+      </div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:6px">Response complete</h2>
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:1.75rem" id="complete-subtitle"></p>
+
+      <div class="grid-stats" style="margin-bottom:1.5rem;text-align:left">
+        <div class="stat-card">
+          <p class="stat-label">Steps done</p>
+          <p class="stat-value" id="stat-steps">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Completion</p>
+          <p class="stat-value" id="stat-pct">—</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Elapsed time</p>
+          <p class="stat-value" id="stat-time">—</p>
+        </div>
+      </div>
+
+      <div class="log-wrap" id="final-log" style="text-align:left;margin-bottom:1.5rem">
+        <div class="log-label">
+          <i class="ti ti-activity" style="font-size:14px"></i> Full action log
+        </div>
+        <div id="final-log-entries"></div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="window.print()">
+          <i class="ti ti-printer" style="font-size:15px"></i> Print report
+        </button>
+        <button class="btn btn-primary" onclick="resetAll()">
+          <i class="ti ti-refresh" style="font-size:15px"></i> New incident
+        </button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+
+<!-- =====================================================================
+     JAVASCRIPT — All application logic
+     ===================================================================== -->
+<script>
+
+/* -----------------------------------------------------------------------
+   DATA — Playbook definitions
+   (Edit steps here or later migrate to an external JSON/API)
+   ----------------------------------------------------------------------- */
+
+const PLAYBOOKS = {
+  phishing: {
+    title: 'Phishing / Social Engineering',
+    phases: [
+      { name: 'Detection & Triage', icon: 'ti-search', steps: [
+        { id: 'p1', title: 'Confirm the incident report',
+          summary: 'Verify the phishing incident has been legitimately flagged.',
+          roles: {
+            soc: 'Check SIEM alerts, email gateway logs, and threat intel feeds. Look for IOCs: suspicious sender domains, lookalike URLs, embedded macros, or unusual attachment types. Cross-reference with known phishing kits in your threat intel platform.',
+            manager: 'Acknowledge the report and escalate to your SOC team immediately. Do NOT discuss sensitive details over unsecured communication channels. Open a formal incident ticket.',
+            nontechnical: 'Forward the suspicious email to IT security without clicking any links or opening attachments. Mark it as phishing in your email client if the option exists. Do not delete it until IT instructs you to.'
+          }
+        },
+        { id: 'p2', title: 'Determine scope of exposure',
+          summary: 'Find out how many users and systems may be affected.',
+          roles: {
+            soc: 'Query the email gateway for similar messages sent across all mailboxes. Identify all recipients. Check if credentials were submitted via landing page analytics or honeytokens. Review SIEM for login anomalies from affected accounts.',
+            manager: 'Ask all potentially affected users: Did you click any links? Enter credentials? Forward the email to others? Record responses for the incident report.',
+            nontechnical: 'Check if you forwarded the email to any colleagues and notify IT immediately. Tell them if you clicked any links or entered any credentials, even if you think it may be fine.'
+          }
+        },
+        { id: 'p3', title: 'Assign incident severity',
+          summary: 'Rate severity based on interaction level and data risk.',
+          roles: {
+            soc: 'Critical = credentials submitted AND sensitive data accessed. High = phishing link clicked, no confirmed submission. Medium = email opened, no link interaction. Low = reported before any engagement. Set ticket priority and SLA accordingly.',
+            manager: 'Receive the severity assessment from SOC. Prepare to brief leadership if severity is High or Critical. Check if regulatory or legal notification is required (GDPR, NDPA, etc.).',
+            nontechnical: 'Your IT team will handle severity classification. Stay available by phone or email for any follow-up questions from the security team.'
+          }
+        }
+      ]},
+      { name: 'Containment', icon: 'ti-shield', steps: [
+        { id: 'p4', title: 'Quarantine the phishing emails',
+          summary: 'Remove the phishing message from all affected inboxes.',
+          roles: {
+            soc: 'Use the email gateway admin console to quarantine or delete all instances of the phishing email across the organisation. Block the sender domain and originating IPs. Update email filtering rules to prevent further delivery of similar messages.',
+            manager: 'Confirm with your SOC lead that all copies of the email have been purged. Ask for a count of affected mailboxes and whether any emails were forwarded externally.',
+            nontechnical: 'Delete the suspicious email from your inbox and trash folder. Do not attempt to open it again. IT will confirm when it has been fully removed from your account.'
+          }
+        },
+        { id: 'p5', title: 'Block all malicious indicators',
+          summary: 'Block phishing URLs, domains, and IPs at the network perimeter.',
+          roles: {
+            soc: 'Block phishing URLs at the proxy and firewall level. Add attacker domains to the DNS blocklist (RPZ). Submit IOCs to threat intel platforms (VirusTotal, AbuseIPDB, MISP). Create IDS/IPS signatures for detected payloads. Update SIEM correlation rules.',
+            manager: 'Confirm all malicious URLs and domains have been blocked. Ask whether VPN and remote users are also protected by the same filters. Document the blocked indicators for the incident report.',
+            nontechnical: 'Do not attempt to visit the suspicious link from any device. Your IT team is blocking it at the network level. This protection covers both office and home networks through the VPN.'
+          }
+        },
+        { id: 'p6', title: 'Isolate and reset compromised accounts',
+          summary: 'Disable or reset credentials for all affected users.',
+          roles: {
+            soc: 'Force a password reset on all identified affected accounts. Revoke all active sessions and OAuth tokens. Verify MFA is enrolled for all restored accounts. Review Active Directory logs for privilege escalation, account creation, or unusual group membership changes.',
+            manager: 'Notify affected employees that their passwords will be reset. Coordinate with HR if any executive or privileged role accounts are involved. Prepare an FAQ for affected users.',
+            nontechnical: 'Expect to receive a password reset link from IT. Follow the instructions carefully and do not reuse your previous password or any password used on other sites.'
+          }
+        }
+      ]},
+      { name: 'Eradication', icon: 'ti-flame', steps: [
+        { id: 'p7', title: 'Scan all affected endpoints',
+          summary: 'Run endpoint scans to detect malware dropped by the attack.',
+          roles: {
+            soc: 'Deploy EDR/AV scans on all machines that opened the phishing attachment. Hunt for persistence: registry run keys, scheduled tasks, startup folder entries, WMI subscriptions. Look for signs of lateral movement or C2 traffic in network logs.',
+            manager: 'Confirm endpoint scans are running and ask for an ETA on results. Consider isolating affected machines from the network until scans are complete. Communicate any downtime to affected business units.',
+            nontechnical: 'IT may need to run a security scan on your computer. Save all open work, keep the computer powered on, and do not restart it unless specifically instructed by IT.'
+          }
+        },
+        { id: 'p8', title: 'Remove malicious artifacts',
+          summary: 'Clean malware, persistence mechanisms, and unauthorised access.',
+          roles: {
+            soc: 'Remove identified malware and malicious files. Revoke any OAuth application grants made by victim accounts (check Microsoft 365 or Google Workspace app consents). Clean all persistence mechanisms. Apply patches for any exploited vulnerabilities identified during the investigation.',
+            manager: 'Request a formal clean bill of health from the SOC before re-enabling user access. Document all findings in the incident report. Communicate the clean-up status to affected department heads.',
+            nontechnical: 'IT may need to reinstall software or reimage your computer in some cases. You may need to log back into certain applications afterward. IT will advise you on what to expect.'
+          }
+        }
+      ]},
+      { name: 'Recovery', icon: 'ti-refresh', steps: [
+        { id: 'p9', title: 'Restore user access',
+          summary: 'Re-enable accounts once systems are confirmed clean.',
+          roles: {
+            soc: 'Re-enable accounts with newly set credentials. Verify MFA is enrolled and functioning for all restored accounts. Monitor all restored account activity for a minimum of 72 hours after recovery. Set up enhanced alerting for these accounts.',
+            manager: 'Communicate a clear restoration timeline to affected staff. Confirm that all critical business tools and systems are functioning normally before declaring recovery. Update the incident ticket status.',
+            nontechnical: 'You will receive an email notification when your account is restored. Log in using your new password and follow any additional setup instructions, including setting up two-factor authentication if prompted.'
+          }
+        },
+        { id: 'p10', title: 'Send staff security communication',
+          summary: 'Notify all employees about the incident and protective steps.',
+          roles: {
+            soc: 'Provide a list of IOCs and behavioural indicators to management for the awareness communication. Document the complete attacker TTPs in the threat intelligence database for future reference.',
+            manager: 'Send a security awareness notice to all staff highlighting the red flags that should have been recognised. Do NOT include sensitive technical details. Focus on reporting procedures and what to watch for going forward.',
+            nontechnical: 'Watch for similar suspicious emails in future. Even if unsure, always report anything that looks unusual to IT security. You will never get in trouble for reporting.'
+          }
+        }
+      ]},
+      { name: 'Post-Incident Review', icon: 'ti-clipboard-list', steps: [
+        { id: 'p11', title: 'Write the incident report',
+          summary: 'Document the full timeline, findings, and lessons learned.',
+          roles: {
+            soc: 'Document: complete attack timeline, attack vector, all IOCs, all affected systems and users, every action taken with timestamps, and lessons learned. Update the threat intelligence database with attacker TTPs. Ensure the report meets any regulatory requirements.',
+            manager: 'Review and approve the incident report before distribution. Identify any process or policy gaps exposed by the incident. Brief senior leadership with a non-technical executive summary if required.',
+            nontechnical: 'If asked by your manager or the IT team, provide a written account of what you saw, what you did, and when. Be honest — this information helps prevent future incidents.'
+          }
+        },
+        { id: 'p12', title: 'Schedule phishing simulation and training',
+          summary: 'Run a follow-up simulation and mandatory training within 30 days.',
+          roles: {
+            soc: 'Run a follow-up phishing simulation within 30 days targeting the same staff cohort to measure awareness improvement. Update email filtering rules based on the specific patterns and techniques observed in this attack.',
+            manager: 'Schedule mandatory phishing awareness training for all affected employees. Set a completion deadline and track participation rates. Follow up individually with any non-completers.',
+            nontechnical: 'Complete the security awareness training that will be sent to you by your manager or IT. It typically takes 20–30 minutes. Completion is mandatory and tracked.'
+          }
+        }
+      ]}
+    ]
+  },
+  ddos: {
+    title: 'DDoS Attack',
+    phases: [
+      { name: 'Detection & Triage', icon: 'ti-search', steps: [
+        { id: 'd1', title: 'Confirm a DDoS attack is underway',
+          summary: 'Distinguish DDoS from legitimate traffic spikes or infrastructure faults.',
+          roles: {
+            soc: 'Check monitoring dashboards for bandwidth utilisation above 80% of baseline, significant latency spikes, or unusual packet loss patterns. Use NetFlow or IPFIX data to identify traffic anomalies. Determine attack type: volumetric (UDP/ICMP flood), protocol (SYN flood), or application-layer (HTTP flood, Slowloris). Check if this correlates with any known threat actor campaigns.',
+            manager: 'Contact the SOC immediately to confirm whether the outage is attack-related or due to an internal infrastructure failure. Notify leadership and customer-facing teams to prepare a holding statement. Do not speculate publicly about the cause.',
+            nontechnical: 'If systems appear slow or unresponsive, do not attempt to restart servers or network equipment. Notify your IT team immediately. Stay calm — the team is investigating.'
+          }
+        },
+        { id: 'd2', title: 'Identify attack vectors and sources',
+          summary: 'Characterise the attack traffic to inform the mitigation strategy.',
+          roles: {
+            soc: 'Analyse source IP distribution (single source vs distributed botnet), target protocols (TCP/UDP/HTTP), packet sizes, and request rates per second. Determine if this is a reflection or amplification attack using DNS, NTP, memcached, or SSDP. Identify the specific endpoints, ports, or services being targeted.',
+            manager: 'Ask the SOC: Which specific systems or services are affected? Is it customer-facing? What is the estimated peak attack volume? What is the expected duration based on similar attacks?',
+            nontechnical: 'Stay calm and do not make any changes to systems or network equipment. Your IT team is actively investigating the situation and will keep you updated.'
+          }
+        },
+        { id: 'd3', title: 'Activate the incident response team',
+          summary: 'Assemble the full team and open a response war room.',
+          roles: {
+            soc: 'Page on-call network engineers immediately. Open an incident bridge (Teams, Slack, or Zoom). Assign formal roles: Incident Commander, Network Lead, Communications Lead, and Scribe. Start the incident timeline log with timestamps for every action taken.',
+            manager: 'Join the incident bridge immediately upon notification. Be prepared to approve emergency network configuration changes. Notify legal and compliance teams if customer SLAs are at risk of breach. Establish a communication cadence.',
+            nontechnical: 'Your manager will keep you updated on the situation. Avoid making any public statements or posting about service disruptions on social media under any circumstances.'
+          }
+        }
+      ]},
+      { name: 'Containment', icon: 'ti-shield', steps: [
+        { id: 'd4', title: 'Activate DDoS mitigation service',
+          summary: 'Enable cloud scrubbing or on-premises DDoS protection immediately.',
+          roles: {
+            soc: 'Activate your DDoS mitigation provider (Cloudflare Magic Transit, Akamai Prolexic, AWS Shield Advanced, or equivalent). Enable traffic scrubbing. Redirect traffic through the scrubbing centre via BGP anycast if not already done. Enable rate limiting on load balancers and the WAF.',
+            manager: 'Confirm the DDoS mitigation service has been activated with the SOC. Be prepared to authorise additional spend if cloud DDoS protection has usage-based or surge pricing. Contact your vendor account manager for priority support.',
+            nontechnical: 'IT is redirecting all network traffic through a protective filter. There may be a brief interruption before services stabilise. This is expected and part of the recovery process.'
+          }
+        },
+        { id: 'd5', title: 'Apply network-level traffic filtering',
+          summary: 'Block attack traffic at perimeter firewalls and edge routers.',
+          roles: {
+            soc: 'Apply ACLs or firewall rules to block identified attack source IP ranges. Enable geo-blocking if the attack is concentrated in specific regions with no legitimate user base. Implement protocol-specific filters (e.g., block UDP amplification ports). Apply connection rate limits per source IP at the edge.',
+            manager: 'Approve geo-blocking rules before implementation if they may affect legitimate customers in certain regions. Document the business decision, its rationale, and the approval timestamp for the incident record.',
+            nontechnical: 'Some users in certain regions may temporarily lose access. This is a deliberate protective measure to reduce attack traffic while the team stabilises services.'
+          }
+        },
+        { id: 'd6', title: 'Scale infrastructure capacity',
+          summary: 'Expand capacity to absorb or outlast the attack volume.',
+          roles: {
+            soc: 'Trigger auto-scaling policies on cloud compute and load balancing resources. Request an emergency bandwidth increase from the ISP if attack volume exceeds current pipe capacity. Enable aggressive CDN edge caching to reduce origin server load for HTTP floods. Contact the upstream ISP NOC for null-routing (RTBH) if attack is saturating your uplinks.',
+            manager: 'Approve emergency cloud scaling spend without delay. Coordinate directly with the ISP account manager for rapid escalation to their network operations centre.',
+            nontechnical: 'IT is provisioning additional server and network capacity to handle the attack traffic. Services should gradually stabilise as this capacity comes online.'
+          }
+        }
+      ]},
+      { name: 'Eradication', icon: 'ti-flame', steps: [
+        { id: 'd7', title: 'Refine mitigation rules in real time',
+          summary: 'Continuously update filters as the attack evolves or shifts vectors.',
+          roles: {
+            soc: 'Monitor attack characteristics every 5–15 minutes and update ACLs and filtering rules as the attacker shifts vectors, source IPs, or protocols. Apply CAPTCHA or JavaScript challenge-response mechanisms for HTTP flood attacks. Continuously tune thresholds to minimise false positives on legitimate user traffic while blocking attack traffic.',
+            manager: 'Request status updates from the SOC every 15 minutes. Monitor the customer-facing status page for accuracy. Ensure the communications team stays aligned with SOC on the recovery timeline before publishing any updates.',
+            nontechnical: 'Check if service quality is improving. If specific services remain unavailable, report the exact function or system affected to your IT team so they can prioritise it.'
+          }
+        },
+        { id: 'd8', title: 'Coordinate with ISP for upstream filtering',
+          summary: 'Engage your internet service provider for BGP-level mitigation.',
+          roles: {
+            soc: 'Contact the ISP NOC directly using the emergency contact. Request Remotely Triggered Black Hole (RTBH) routing for the targeted IP addresses if attack volume exceeds your pipe capacity. Request BGP FlowSpec-based filtering if the ISP supports it for more granular traffic control without a full black hole.',
+            manager: 'Keep the ISP account manager on the call for rapid escalation. Authorise emergency support contracts, on-demand DDoS scrubbing, or paid mitigation services immediately if required. Do not let cost be a barrier during an active attack.',
+            nontechnical: 'Your IT team is working directly with the internet service provider to block attack traffic before it even reaches our network infrastructure. This is the most effective mitigation for very large attacks.'
+          }
+        }
+      ]},
+      { name: 'Recovery', icon: 'ti-refresh', steps: [
+        { id: 'd9', title: 'Monitor for attack subsidence',
+          summary: 'Confirm the attack has fully stopped before removing protections.',
+          roles: {
+            soc: 'Monitor traffic levels for a minimum of 30–60 minutes after the attack appears to stop before making any recovery declarations or removing protections. Watch for multi-vector follow-up attacks or wave patterns that re-emerge. Remove emergency filters gradually and in stages.',
+            manager: 'Do not declare the incident resolved until the SOC provides an explicit all-clear with supporting data. Premature declarations risk significant reputational damage if services degrade again within hours.',
+            nontechnical: 'Wait for an official notification from IT or your manager before assuming services are fully restored. The all-clear will come through the official incident communications channel.'
+          }
+        },
+        { id: 'd10', title: 'Restore normal service and routing',
+          summary: 'Re-enable normal traffic routing and remove temporary restrictions.',
+          roles: {
+            soc: 'Gradually remove temporary IP blocks and geo-restrictions in stages, monitoring for any traffic anomalies after each change. Re-enable any blocked protocols or services one at a time. Scale down emergency cloud resources to manage cost. Update the public status page to Resolved once all services are confirmed operational.',
+            manager: 'Send an all-clear notification to all affected internal stakeholders. Update customer-facing communications immediately to confirm full service restoration. Begin preparing the post-incident customer communication.',
+            nontechnical: 'Services are being restored. You may now resume normal operations. If anything is still not working correctly after the all-clear, please report it to IT immediately.'
+          }
+        },
+        { id: 'd11', title: 'Communicate resolution to stakeholders',
+          summary: 'Notify customers and internal teams of full resolution.',
+          roles: {
+            soc: 'Provide a technical incident summary, including attack duration, peak traffic volume, mitigation techniques used, and services affected, to the communications team for drafting customer-facing messaging.',
+            manager: 'Send a formal resolution notice to all affected customers or enterprise accounts. If any SLAs were breached, loop in legal and account management teams to assess liability and prepare remediation offers immediately.',
+            nontechnical: 'If customers or colleagues ask you directly about the outage, refer them to the official status page or to your manager. Do not speculate about causes or future risk.'
+          }
+        }
+      ]},
+      { name: 'Post-Incident Review', icon: 'ti-clipboard-list', steps: [
+        { id: 'd12', title: 'Conduct root cause analysis',
+          summary: 'Analyse why the attack succeeded and what protection gaps it exposed.',
+          roles: {
+            soc: 'Document the complete attack timeline, all vectors used, peak traffic volumes, time-to-detect, time-to-mitigate, and total service impact duration. Identify every specific protection gap that allowed the attack to be effective. Propose concrete technical improvements to address each gap.',
+            manager: 'Review the root cause analysis report. Present findings and a costed remediation plan to senior leadership. Formally assess whether current DDoS protection contracts and service levels are adequate for the threat landscape.',
+            nontechnical: 'Your personal experience of how the service degradation affected your day-to-day work is genuinely valuable feedback. Share it with your manager or via any post-incident survey that may be sent out.'
+          }
+        },
+        { id: 'd13', title: 'Implement permanent defences',
+          summary: 'Harden the environment to reduce the impact of future attacks.',
+          roles: {
+            soc: 'Implement permanent rate limiting policies across all public-facing services. Configure auto-scaling triggers to activate earlier and more aggressively. Pre-position DDoS mitigation to always-on mode rather than on-demand. Update all runbooks with lessons learned from this incident. Establish traffic baselines and automated alerting thresholds in the SIEM.',
+            manager: 'Review and approve budget requests for enhanced DDoS protection capacity if the current solution proved insufficient during this event. Ensure all improved defences are tested in a controlled exercise before the next renewal period.',
+            nontechnical: 'No action required from general staff at this stage. The IT team is implementing technical improvements to better protect the organisation against future attacks of this nature.'
+          }
+        }
+      ]}
+    ]
+  }
+};
+
+/* -----------------------------------------------------------------------
+   CONFIG — Role and Severity metadata
+   ----------------------------------------------------------------------- */
+
+const ROLES = {
+  soc:          { label: 'SOC Analyst',   icon: 'ti-terminal-2', color: '#185FA5', bg: '#E6F1FB' },
+  manager:      { label: 'IT Manager',    icon: 'ti-briefcase',  color: '#534AB7', bg: '#EEEDFE' },
+  nontechnical: { label: 'General Staff', icon: 'ti-users',      color: '#0F6E56', bg: '#E1F5EE' }
+};
+
+const SEVERITIES = {
+  low:      { label: 'Low',      badgeClass: 'badge-success', textColor: '#3B6D11' },
+  medium:   { label: 'Medium',   badgeClass: 'badge-warning', textColor: '#854F0B' },
+  high:     { label: 'High',     badgeClass: '',              textColor: '#993C1D', style: 'background:#FAECE7;color:#993C1D' },
+  critical: { label: 'Critical', badgeClass: 'badge-danger',  textColor: '#A32D2D' }
+};
+
+const INCIDENT_META = {
+  phishing: { icon: 'ti-mail-exclamation', iconBg: '#FAEEDA', iconColor: '#854F0B', badgeClass: 'badge-amber', label: 'PHISHING' },
+  ddos:     { icon: 'ti-server-off',       iconBg: '#FCEBEB', iconColor: '#A32D2D', badgeClass: 'badge-red',   label: 'DDOS' }
+};
+
+/* -----------------------------------------------------------------------
+   STATE — Application state with localStorage persistence
+   ----------------------------------------------------------------------- */
+
+const State = {
+  screen:    'home',
+  incident:  null,
+  role:      null,
+  severity:  null,
+  phase:     0,
+  completed: new Set(),
+  expanded:  null,
+  log:       [],
+  startTime: null,
+
+  save() {
+    try {
+      localStorage.setItem('irp_v1', JSON.stringify({
+        screen: this.screen, incident: this.incident, role: this.role,
+        severity: this.severity, phase: this.phase,
+        completed: [...this.completed], log: this.log, startTime: this.startTime
+      }));
+    } catch(e) { console.warn('Save failed:', e); }
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem('irp_v1');
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      Object.assign(this, d);
+      this.completed = new Set(d.completed || []);
+      return true;
+    } catch(e) { return false; }
+  },
+
+  reset() {
+    this.screen = 'home'; this.incident = null; this.role = null;
+    this.severity = null; this.phase = 0; this.expanded = null;
+    this.completed = new Set(); this.log = []; this.startTime = null;
+    try { localStorage.removeItem('irp_v1'); } catch(e) {}
+  }
+};
+
+/* -----------------------------------------------------------------------
+   HELPERS
+   ----------------------------------------------------------------------- */
+
+function $(id) { return document.getElementById(id); }
+function ts() { return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+
+function addLog(msg) {
+  State.log.unshift({ t: ts(), msg });
+  if (State.log.length > 30) State.log.pop();
+}
+
+function totalSteps() {
+  if (!State.incident) return 0;
+  return PLAYBOOKS[State.incident].phases.reduce((a, p) => a + p.steps.length, 0);
+}
+
+function getElapsed() {
+  if (!State.startTime) return '0m';
+  const mins = Math.round((Date.now() - State.startTime) / 60000);
+  return mins < 60 ? `${mins}m` : `${Math.floor(mins/60)}h ${mins%60}m`;
+}
+
+/* -----------------------------------------------------------------------
+   SCREEN MANAGEMENT
+   ----------------------------------------------------------------------- */
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = $('screen-' + name);
+  if (el) { el.classList.add('active'); el.querySelector('.animate-in').style.animation = 'none'; setTimeout(() => el.querySelector('.animate-in').style.animation = '', 10); }
+  State.screen = name;
+  updateHeader();
+  State.save();
+}
+
+function updateHeader() {
+  const meta = $('header-meta');
+  if (!meta) return;
+
+  if (State.screen === 'playbook' && State.incident) {
+    const role = ROLES[State.role];
+    const sev  = SEVERITIES[State.severity];
+    const sevStyle = sev.style ? `style="${sev.style}"` : `class="badge ${sev.badgeClass}"`;
+    meta.innerHTML = `
+      <span class="badge" ${sevStyle}>${sev.label}</span>
+      <span class="badge" style="background:${role.bg};color:${role.color}">${role.label}</span>
+      <button class="btn btn-sm" onclick="window.print()">
+        <i class="ti ti-printer" style="font-size:14px"></i> Print
+      </button>`;
+  } else {
+    meta.innerHTML = '';
+  }
+}
+
+/* -----------------------------------------------------------------------
+   HOME SCREEN
+   ----------------------------------------------------------------------- */
+
+function checkResumeBanner() {
+  const banner = $('resume-banner');
+  const desc   = $('resume-desc');
+  if (!banner || !desc) return;
+  if (State.incident && State.screen === 'playbook') {
+    const pb   = PLAYBOOKS[State.incident];
+    const done = State.completed.size;
+    const total = totalSteps();
+    desc.textContent = `${pb.title} — ${done}/${total} steps completed`;
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function selectIncident(incident) {
+  State.incident = incident;
+  showScreen('setup');
+  renderSetupHeader();
+}
+
+function resumeIncident() {
+  if (State.incident) {
+    showScreen('playbook');
+    renderPlaybook();
+  }
+}
+
+function clearSaved() {
+  State.reset();
+  $('resume-banner').style.display = 'none';
+}
+
+function goHome() {
+  showScreen('home');
+  checkResumeBanner();
+}
+
+/* -----------------------------------------------------------------------
+   SETUP SCREEN
+   ----------------------------------------------------------------------- */
+
+function renderSetupHeader() {
+  const el = $('setup-header');
+  if (!el || !State.incident) return;
+  const m = INCIDENT_META[State.incident];
+  const pb = PLAYBOOKS[State.incident];
+  el.innerHTML = `
+    <div class="icon-box" style="background:${m.iconBg}">
+      <i class="ti ${m.icon}" style="font-size:18px;color:${m.iconColor}"></i>
+    </div>
+    <div>
+      <p style="font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em;font-weight:500;margin-bottom:2px">
+        ${m.label} Response
+      </p>
+      <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.01em">${pb.title}</h2>
+    </div>`;
+}
+
+function selectRole(role, el) {
+  State.role = role;
+  document.querySelectorAll('#role-grid .card-clickable').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  checkStartReady();
+}
+
+function selectSeverity(sev, el) {
+  State.severity = sev;
+  document.querySelectorAll('#sev-grid .card-clickable').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  checkStartReady();
+}
+
+function checkStartReady() {
+  const btn = $('start-btn');
+  if (btn) btn.disabled = !(State.role && State.severity);
+}
+
+function startPlaybook() {
+  State.phase = 0;
+  State.completed = new Set();
+  State.log = [];
+  State.expanded = null;
+  State.startTime = Date.now();
+  addLog(`Incident response started — ${PLAYBOOKS[State.incident].title}`);
+  showScreen('playbook');
+  renderPlaybook();
+}
+
+/* -----------------------------------------------------------------------
+   PLAYBOOK SCREEN
+   ----------------------------------------------------------------------- */
+
+function renderPlaybook() {
+  if (!State.incident) return;
+  const pb     = PLAYBOOKS[State.incident];
+  const m      = INCIDENT_META[State.incident];
+  const phase  = pb.phases[State.phase];
+  const total  = totalSteps();
+  const done   = State.completed.size;
+  const pct    = total > 0 ? Math.round(done / total * 100) : 0;
+
+  // Breadcrumb and badges
+  const breadEl = $('breadcrumb-text');
+  if (breadEl) breadEl.textContent = pb.title;
+
+  const badgesEl = $('playbook-badges');
+  if (badgesEl) {
+    const role = ROLES[State.role];
+    const sev  = SEVERITIES[State.severity];
+    const sevS = sev.style ? `style="${sev.style}"` : `class="badge ${sev.badgeClass}"`;
+    badgesEl.innerHTML = `
+      <span class="badge" ${sevS}>${sev.label}</span>
+      <span class="badge" style="background:${role.bg};color:${role.color}">${role.label}</span>`;
+  }
+
+  // Progress
+  const progText = $('progress-text');
+  const progFill = $('progress-fill');
+  const elapsed  = $('elapsed-time');
+  if (progText) progText.textContent = `${done}/${total}`;
+  if (progFill) progFill.style.width = pct + '%';
+  if (elapsed)  elapsed.textContent = getElapsed();
+
+  // Per-phase mini progress
+  const miniEl = $('phase-mini');
+  if (miniEl) {
+    const cols = pb.phases.map((p, i) => {
+      const pDone  = p.steps.filter(s => State.completed.has(s.id)).length;
+      const pTotal = p.steps.length;
+      const allDone = pDone === pTotal;
+      const active  = i === State.phase;
+      return `<div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:10px;min-width:60px;color:${allDone ? 'var(--success-text)' : active ? 'var(--text-1)' : 'var(--text-3)'};font-weight:${active?'600':'400'}">${p.name.split(' ')[0]}</span>
+        <div class="progress-track" style="flex:1;height:3px">
+          <div class="progress-fill" style="width:${pTotal > 0 ? Math.round(pDone/pTotal*100) : 0}%;background:${allDone ? 'var(--success-text)' : 'var(--text-1)'}"></div>
+        </div>
+        <span style="font-size:10px;color:var(--text-3);min-width:24px">${pDone}/${pTotal}</span>
+      </div>`;
+    }).join('');
+    miniEl.innerHTML = cols;
+  }
+
+  // Phase tabs
+  const tabsEl = $('phase-tabs');
+  if (tabsEl) {
+    tabsEl.innerHTML = pb.phases.map((p, i) => {
+      const pDone  = p.steps.filter(s => State.completed.has(s.id)).length;
+      const allDone = pDone === p.steps.length;
+      const active  = i === State.phase;
+      return `<button class="tab-btn${active ? ' active' : ''}" onclick="gotoPhase(${i})">
+        <i class="ti ${allDone ? 'ti-circle-check' : p.icon}" style="font-size:13px${allDone ? ';color:var(--success-text)' : ''}"></i>
+        ${p.name}
+      </button>`;
+    }).join('');
+  }
+
+  // Steps
+  const stepsEl = $('steps-container');
+  if (stepsEl) {
+    stepsEl.innerHTML = phase.steps.map(step => renderStep(step)).join('');
+    attachStepListeners(phase.steps);
+  }
+
+  // Navigation buttons
+  const prevBtn = $('prev-phase-btn');
+  const nextBtn = $('next-phase-btn');
+  const phaseInd = $('phase-indicator');
+
+  if (prevBtn) prevBtn.disabled = State.phase === 0;
+  if (phaseInd) phaseInd.textContent = `Phase ${State.phase + 1} of ${pb.phases.length}`;
+
+  if (nextBtn) {
+    if (State.phase >= pb.phases.length - 1) {
+      nextBtn.innerHTML = `Complete <i class="ti ti-flag" style="font-size:15px"></i>`;
+      nextBtn.onclick = completeIncident;
+    } else {
+      nextBtn.innerHTML = `Next <i class="ti ti-arrow-right" style="font-size:15px"></i>`;
+      nextBtn.onclick = () => changePhase(1);
+      nextBtn.disabled = false;
+    }
+  }
+
+  // Activity log
+  renderActivityLog();
+}
+
+function renderStep(step) {
+  const isDone = State.completed.has(step.id);
+  const isExp  = State.expanded === step.id;
+  const role   = ROLES[State.role];
+
+  return `
+  <div class="step-card${isDone ? ' step-done' : ''}" id="sc-${step.id}">
+    <div class="step-header" id="sh-${step.id}">
+      <div class="checkbox-ring${isDone ? ' is-checked' : ''}" id="cb-${step.id}" role="checkbox" aria-checked="${isDone}" aria-label="${isDone ? 'Unmark' : 'Mark'}: ${step.title}" tabindex="0">
+        ${isDone ? `<i class="ti ti-check" style="font-size:12px;color:var(--success-text)"></i>` : ''}
+      </div>
+      <div style="flex:1;min-width:0">
+        <p style="font-size:14px;font-weight:600;color:${isDone ? 'var(--success-text)' : 'var(--text-1)'};margin-bottom:3px">${step.title}</p>
+        <p style="font-size:13px;color:var(--text-2)">${step.summary}</p>
+      </div>
+      <i class="ti ${isDone ? 'ti-circle-check' : (isExp ? 'ti-chevron-up' : 'ti-chevron-down')}"
+         style="font-size:16px;color:${isDone ? 'var(--success-text)' : 'var(--text-3)'};margin-top:2px;min-width:16px"></i>
+    </div>
+    <div class="step-body${isExp ? ' open' : ''}" id="sb-${step.id}">
+      <div class="guidance-box">
+        <span class="guidance-label" style="background:${role.bg};color:${role.color}">
+          <i class="ti ${role.icon}" style="font-size:12px"></i>
+          ${role.label} guidance
+        </span>
+        <p class="guidance-text">${step.roles[State.role]}</p>
+        ${!isDone ? `
+          <button class="btn btn-sm" style="margin-top:12px" onclick="markStepDone('${step.id}')">
+            <i class="ti ti-check" style="font-size:14px"></i> Mark complete
+          </button>` : `
+          <button class="btn btn-sm btn-ghost" style="margin-top:12px;font-size:12px" onclick="unmarkStep('${step.id}')">
+            <i class="ti ti-rotate-clockwise" style="font-size:13px"></i> Mark incomplete
+          </button>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function attachStepListeners(steps) {
+  steps.forEach(step => {
+    const cb = $('cb-' + step.id);
+    const sh = $('sh-' + step.id);
+    if (cb) {
+      cb.addEventListener('click', e => { e.stopPropagation(); toggleStep(step); });
+      cb.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleStep(step); } });
+    }
+    if (sh) {
+      sh.addEventListener('click', e => {
+        if (e.target.closest('.checkbox-ring') || e.target.closest('.btn')) return;
+        toggleExpand(step.id);
+      });
+    }
+  });
+}
+
+function toggleExpand(stepId) {
+  State.expanded = State.expanded === stepId ? null : stepId;
+  renderPlaybook();
+}
+
+function toggleStep(step) {
+  if (State.completed.has(step.id)) {
+    State.completed.delete(step.id);
+    addLog(`Unmarked: "${step.title}"`);
+  } else {
+    State.completed.add(step.id);
+    addLog(`Completed: "${step.title}"`);
+    State.expanded = null;
+    checkPhaseComplete();
+  }
+  State.save();
+  renderPlaybook();
+}
+
+function markStepDone(stepId) {
+  const pb = PLAYBOOKS[State.incident];
+  const step = pb.phases.flatMap(p => p.steps).find(s => s.id === stepId);
+  if (!step) return;
+  State.completed.add(stepId);
+  addLog(`Completed: "${step.title}"`);
+  State.expanded = null;
+  checkPhaseComplete();
+  State.save();
+  renderPlaybook();
+}
+
+function unmarkStep(stepId) {
+  const pb = PLAYBOOKS[State.incident];
+  const step = pb.phases.flatMap(p => p.steps).find(s => s.id === stepId);
+  if (!step) return;
+  State.completed.delete(stepId);
+  addLog(`Unmarked: "${step.title}"`);
+  State.save();
+  renderPlaybook();
+}
+
+function checkPhaseComplete() {
+  if (!State.incident) return;
+  const phase = PLAYBOOKS[State.incident].phases[State.phase];
+  if (phase && phase.steps.every(s => State.completed.has(s.id))) {
+    addLog(`Phase complete: ${phase.name}`);
+  }
+}
+
+function gotoPhase(i) {
+  State.phase = i;
+  State.expanded = null;
+  State.save();
+  renderPlaybook();
+}
+
+function changePhase(dir) {
+  const pb = PLAYBOOKS[State.incident];
+  const next = State.phase + dir;
+  if (next < 0 || next >= pb.phases.length) return;
+  State.phase = next;
+  State.expanded = null;
+  State.save();
+  renderPlaybook();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function confirmHome() {
+  if (confirm('Return to home? Your progress is saved and can be resumed.')) {
+    goHome();
+  }
+}
+
+function renderActivityLog() {
+  const wrap = $('activity-log');
+  const entries = $('log-entries');
+  if (!wrap || !entries) return;
+  if (State.log.length === 0) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  entries.innerHTML = State.log.slice(0, 8).map(e =>
+    `<div class="log-entry">
+      <span class="log-time">${e.t}</span>
+      <span class="log-msg">${e.msg}</span>
+    </div>`
+  ).join('');
+}
+
+/* -----------------------------------------------------------------------
+   COMPLETE SCREEN
+   ----------------------------------------------------------------------- */
+
+function completeIncident() {
+  addLog('Incident response procedure completed');
+  State.save();
+
+  const pb    = PLAYBOOKS[State.incident];
+  const total = totalSteps();
+  const done  = State.completed.size;
+  const pct   = Math.round(done / total * 100);
+
+  $('complete-subtitle').textContent = `${pb.title} — incident closed`;
+  $('stat-steps').textContent = `${done}/${total}`;
+  $('stat-pct').textContent   = `${pct}%`;
+  $('stat-time').textContent  = getElapsed();
+
+  const finalLog = $('final-log-entries');
+  if (finalLog) {
+    finalLog.innerHTML = State.log.map(e =>
+      `<div class="log-entry">
+        <span class="log-time">${e.t}</span>
+        <span class="log-msg">${e.msg}</span>
+      </div>`
+    ).join('');
+  }
+  showScreen('complete');
+}
+
+function resetAll() {
+  State.reset();
+  showScreen('home');
+  checkResumeBanner();
+}
+
+/* -----------------------------------------------------------------------
+   INIT — Run on page load
+   ----------------------------------------------------------------------- */
+
+function init() {
+  // Try to restore saved state
+  const restored = State.load();
+
+  // Always start at home (resume banner will show if there's an active incident)
+  goHome();
+  checkResumeBanner();
+
+  // Auto-tick elapsed time every 30 seconds while on playbook screen
+  setInterval(() => {
+    if (State.screen === 'playbook') {
+      const el = $('elapsed-time');
+      if (el) el.textContent = getElapsed();
+    }
+  }, 30000);
+}
+
+// Start the app
+init();
+
+</script>
+</body>
+</html>
